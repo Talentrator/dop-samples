@@ -1,0 +1,8 @@
+{
+  "title": "Blink the ESP32-S3-BOX-3's RGB LED for 10 seconds and say hello",
+  "criteria": [],
+  "artifacts": [
+    "/app/blinky/"
+  ],
+  "primary_artifact": "/app/blinky/"
+}

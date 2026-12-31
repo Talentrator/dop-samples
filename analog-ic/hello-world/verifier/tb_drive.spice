@@ -1,0 +1,4 @@
+Vdd vdd 0 {rail}
+Vin src 0 PWL(0n 0 1.98n 0 2.02n {rail} 5.98n {rail} 6.02n 0)
+Rin src in 1000
+Cout out 0 200f

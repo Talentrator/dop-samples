@@ -1,0 +1,9 @@
+{
+  "title": "Find how far a steel bar bends under a load at its tip",
+  "criteria": [],
+  "artifacts": [
+    "/app/answer.txt",
+    "/app/fea/"
+  ],
+  "primary_artifact": "/app/answer.txt"
+}

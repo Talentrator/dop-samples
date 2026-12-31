@@ -1,0 +1,66 @@
+PDMRX block -- integration and sign-off guide (block level)
+===========================================================
+
+1. Sign-off flow
+----------------
+- Tool: OpenSTA, as built into OpenROAD in the project image. Library: sky130_fd_sc_hd, corner tt_025C_1v80.
+- Pre-layout: clocks are ideal. Do not model clock latency at block level; the top-level flow adds it.
+- The review flow runs OpenSTA on the block netlist with your SDC and checks that:
+  a. the constraints are complete: every register has a clock, and every input and output is either timed or is
+     one of the untimed pins in section 6;
+  b. the numbers follow this guide, the clock plan, the data sheets and the IP integration notes;
+  c. no exception hides a path that must stay timed: each false path, clock group, multicycle path, max delay and
+     case analysis must be justified by the hardware;
+  d. the netlist as delivered (which is timing-clean) shows no violations: paths the hardware does not time must
+     not be timed.
+
+2. SDC reader
+-------------
+The flow reads the SDC with its own reader (signoff/sdc_loader.tcl). It accepts these commands and their usual
+options, plus plain Tcl (set, expr, foreach, lists):
+  create_clock, create_generated_clock, set_clock_groups, set_clock_uncertainty, set_clock_latency,
+  set_clock_transition, set_propagated_clock, set_input_delay, set_output_delay, set_false_path,
+  set_multicycle_path, set_max_delay, set_min_delay, set_case_analysis, set_driving_cell, set_input_transition,
+  set_load, set_units, set_max_transition, set_max_capacitance, set_max_fanout, group_path, current_design,
+  get_ports, get_pins, get_cells, get_nets, get_clocks, get_lib_cells, all_inputs, all_outputs, all_clocks,
+  all_registers.
+It refuses everything else (source, file access, exec, puts and so on) and reports the line. set_max_delay
+-datapath_only is read as Vivado reads it: a max delay without clock latency, and no hold check on those paths.
+Units are the library's: ns and pF.
+
+3. Clock uncertainty
+--------------------
+Pre-layout uncertainty for every clock that clocks registers in this block, generated clocks included:
+  setup: the period jitter of the clock's source (clock_plan.txt) plus 0.10 ns skew allowance
+  hold:  0.05 ns
+A generated clock carries the jitter of its source. Put no uncertainty on a clock you create only to describe an
+interface (a virtual clock or the forwarded clock).
+
+4. APB and interrupt (SoC interconnect budget, sheet IB-07, 50 MHz segment)
+-------------------------------------------------------------------------
+Inputs psel, penable, pwrite, paddr[5:2], pwdata[15:0]:
+  arrive at the block pin at most 7.60 ns and at least 0.80 ns after the hclk rising edge;
+  driven by the interconnect's repeater cell, sky130_fd_sc_hd__buf_2 (output X).
+Outputs prdata[15:0], pready, irq:
+  must be valid at the block pin 6.40 ns before the next hclk rising edge;
+  must not change until 0.20 ns after the hclk rising edge that launches them (hold requirement of the receiving
+  registers, referred to the block pin);
+  load 0.012 pF each.
+
+5. PDM microphone interface
+---------------------------
+- pdm_clk drives both microphones through an output pad. pdm_dat comes back from both microphones (they share the
+  line, one per clock phase) through an input pad. The microphone data sheet is mic_timing.txt.
+- Pads and board (main board rev B, SI report SI-B-031):
+    PADO4 output pad (pdm_clk), at the microphone load: min 1.20 ns, max 2.10 ns
+    PADI input pad (pdm_dat), pad to core:              min 0.60 ns, max 0.90 ns
+    flight time PDM_CLK, pad to microphone pins:        min 0.35 ns, max 0.40 ns
+    flight time PDM_DAT, microphone pins to pad:        min 0.30 ns, max 0.36 ns
+  Use the maximum of each delay for the late case and the minimum for the early case.
+- Which microphone is captured on which edge: see the comment at the top of rtl/pdmrx_pdm.v.
+- pdm_clk: load at the block pin 0.008 pF. pdm_dat: input transition 0.25 ns (from the input pad).
+
+6. Untimed pins
+---------------
+- hresetn: asynchronous reset, asserted asynchronously and released through the reset synchronisers u_hrst and
+  u_arst. The pin itself is not timed; input transition 0.25 ns.

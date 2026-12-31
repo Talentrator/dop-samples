@@ -1,0 +1,1 @@
+You are writing nRF Connect SDK (Zephyr) firmware for the Nordic nRF9151 DK. /app/data/README.md describes this box: how to build, what a project that uses the modem needs, and where the console goes. There is no mobile network.

@@ -1,0 +1,6 @@
+{
+  "top": "mult_pick",
+  "params": {},
+  "sdc": "constraint.sdc",
+  "abc_delay_ps": 6000
+}

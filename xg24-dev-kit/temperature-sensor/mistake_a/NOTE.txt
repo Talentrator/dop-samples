@@ -1,1 +1,0 @@
-naive_a: never turns the sensor's power on, so every reading fails.

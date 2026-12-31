@@ -1,1 +1,0 @@
-naive_b: reads the ten blinks as 1 s on and 1 s off, so the blinking takes 20 s, not 10.

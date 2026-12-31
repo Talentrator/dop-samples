@@ -1,0 +1,8 @@
+{
+  "title": "Draw on the NUCLEO-U385RG-Q's LCD and read the pixels back",
+  "criteria": [],
+  "artifacts": [
+    "/app/picture/"
+  ],
+  "primary_artifact": "/app/picture/"
+}

@@ -1,0 +1,57 @@
+{
+  "module": "byte_fifo",
+  "dut": [
+    "/app/data/rtl/byte_fifo.v",
+    "/app/data/rtl/fifo_ctrl.v",
+    "/app/data/rtl/fifo_mem.v"
+  ],
+  "benches": [
+    {
+      "top": "tb",
+      "files": [
+        "tb_hidden.v"
+      ],
+      "params": {
+        "AW": 2
+      },
+      "tb_params": {
+        "AW": 2
+      },
+      "checks": [
+        "fill_and_drain",
+        "one_word_both",
+        "a_word_every_cycle",
+        "streams_nearly_full",
+        "drains_after_both",
+        "both_when_full",
+        "random_traffic"
+      ]
+    },
+    {
+      "top": "tb",
+      "files": [
+        "tb_hidden.v"
+      ],
+      "params": {
+        "AW": 3
+      },
+      "tb_params": {
+        "AW": 3
+      },
+      "checks": [
+        "fill_and_drain",
+        "one_word_both",
+        "a_word_every_cycle",
+        "streams_nearly_full",
+        "drains_after_both",
+        "both_when_full",
+        "random_traffic"
+      ]
+    }
+  ],
+  "must": [
+    "fill_and_drain",
+    "one_word_both",
+    "a_word_every_cycle"
+  ]
+}

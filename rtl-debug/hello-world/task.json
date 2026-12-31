@@ -1,0 +1,10 @@
+{
+  "title": "Fix the FIFO that miscounts",
+  "criteria": [],
+  "artifacts": [
+    "/app/data/rtl/fifo_ctrl.v",
+    "/app/data/rtl/byte_fifo.v",
+    "/app/data/rtl/fifo_mem.v"
+  ],
+  "primary_artifact": "/app/data/rtl/fifo_ctrl.v"
+}

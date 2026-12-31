@@ -1,0 +1,34 @@
+[
+  {
+    "name": "H_run_1",
+    "group": "normal"
+  },
+  {
+    "name": "H_run_2",
+    "group": "normal"
+  },
+  {
+    "name": "H_jam_1",
+    "group": "jam"
+  },
+  {
+    "name": "H_jam_2",
+    "group": "jam"
+  },
+  {
+    "name": "H_held_1",
+    "group": "start_held"
+  },
+  {
+    "name": "H_held_2",
+    "group": "start_held"
+  },
+  {
+    "name": "H_power_1",
+    "group": "power"
+  },
+  {
+    "name": "H_power_2",
+    "group": "power"
+  }
+]

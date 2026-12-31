@@ -1,0 +1,1 @@
+You are a timing engineer. /app/pwm holds a small block: its sign-off guide in docs/, its netlist in netlist/ and the RTL it came from in rtl/. This box has OpenSTA inside OpenROAD, and the sky130_fd_sc_hd library.

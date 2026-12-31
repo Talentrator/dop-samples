@@ -1,0 +1,9 @@
+Vdd vdd 0 {rail}
+Vclk ck 0 PWL(0n 0 4.94n 0 5.06n {rail} 8.94n {rail} 9.06n 0)
+Rclk ck clk 40
+Vp drp 0 1.19
+Vn drn 0 0.85
+Rp drp inp 1200
+Rn drn inn 1200
+Cp qp 0 85f
+Cn qn 0 85f

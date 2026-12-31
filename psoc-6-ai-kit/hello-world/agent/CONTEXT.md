@@ -1,0 +1,1 @@
+You are writing firmware for the Infineon CY8CKIT-062S2-AI (PSoC 62S2 AI Evaluation Kit). /app/data/README.md describes this box: the ModusToolbox libraries in it, how to build, the board's LEDs, and where the console goes.

@@ -1,0 +1,8 @@
+{
+  "title": "Blink the NUCLEO-U385RG-Q's LED for 10 seconds and say hello",
+  "criteria": [],
+  "artifacts": [
+    "/app/blinky/"
+  ],
+  "primary_artifact": "/app/blinky/"
+}

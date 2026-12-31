@@ -1,1 +1,0 @@
-naive_a: counts on the Arm core, so ping gets no answer until the count is finished.

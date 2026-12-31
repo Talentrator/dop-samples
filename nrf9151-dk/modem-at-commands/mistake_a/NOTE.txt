@@ -1,1 +1,0 @@
-naive_a: prints only OK or ERROR, not the information line the modem sends before it.

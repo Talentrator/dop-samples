@@ -1,1 +1,0 @@
-naive_b: sends the color twice as dark, to be easy on the eyes, so the LED does not get the color that was asked for.

@@ -1,0 +1,28 @@
+Asynchronous FIFO (afifo8x16) -- integration note
+=================================================
+
+Structure
+---------
+Write side (wclk): storage registers mem_q (8 x 16 bits), binary and Gray-coded write pointers (wbin_q, wgray_q),
+and a two-flop synchroniser for the read pointer (wq1_rgray_q -> wq2_rgray_q).
+Read side (rclk): binary and Gray-coded read pointers (rbin_q, rgray_q), a two-flop synchroniser for the write
+pointer (rq1_wgray_q -> rq2_wgray_q), and rdata, which is reloaded from the storage at the read pointer on every
+rclk edge.
+
+Why the crossings need bounds
+-----------------------------
+Only one bit of a Gray-coded pointer changes per step, but if the bits of a pointer reach the first synchroniser
+stage with too much skew between them, the far side can sample a value that the pointer never held. A word in the
+storage is read only after the write pointer that covers it has crossed, so the storage path must settle within the
+time the pointer takes to cross.
+
+Constraints the integrator must apply
+-------------------------------------
+1. Pointer crossings, both directions: every path from the source clock domain into the first synchroniser stage
+   (rq1_wgray_q, wq1_rgray_q) at most 0.6 x the period of the faster of wclk and rclk, measured without clock
+   latency. No hold check is needed on these paths.
+2. Storage: every path from the storage registers (mem_q) to the read data register (rdata) at most 1.5 x the
+   rclk period, measured without clock latency. No hold check is needed.
+3. The second synchroniser stages (rq2_wgray_q, wq2_rgray_q) and everything after them are ordinary single-clock
+   logic.
+These bounds are part of the FIFO's safety case: a sign-off that does not time them does not cover the FIFO.

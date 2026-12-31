@@ -1,0 +1,14 @@
+{
+  "top": "fir",
+  "params": {"DW": 12},
+  "sdc": "constraint.sdc",
+  "abc_delay_ps": 8000,
+  "checks": [
+    {"name": "timing_met", "metric": "wns_ns", "min": 0.0},
+    {"name": "power_1590uw", "metric": "power_uw", "max": 1590},
+    {"name": "area_30k", "metric": "area_um2", "max": 30000},
+    {"name": "area_20k", "metric": "area_um2", "max": 20000},
+    {"name": "area_14500", "metric": "area_um2", "max": 14500}
+  ],
+  "power": {"tb": "tb_power.v", "top": "tb_power", "scope": "tb_power/dut", "seed": 7}
+}

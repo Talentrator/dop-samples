@@ -1,0 +1,8 @@
+{
+  "title": "Write the timing constraints of a small PWM block",
+  "criteria": [],
+  "artifacts": [
+    "/app/pwm/constraints/pwm_top.sdc"
+  ],
+  "primary_artifact": "/app/pwm/constraints/pwm_top.sdc"
+}

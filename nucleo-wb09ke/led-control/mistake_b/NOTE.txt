@@ -1,1 +1,0 @@
-naive_b: takes the LEDs to be on PB1, PB2 and PB4 in that order, so LD2 and LD3 are swapped.

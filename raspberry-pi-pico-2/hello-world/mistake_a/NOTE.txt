@@ -1,1 +1,0 @@
-naive_a: prints at once on boot without waiting for the host to open the USB serial port, so hello world and the first LED lines are sent before anyone is listening and are lost.

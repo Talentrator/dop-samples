@@ -3,7 +3,7 @@ box the way the model built it (unoq-build), flashed on the bench's real UNO Q, 
 console read from reset for the whole run, so the LED matrix can be watched while it goes.
 
 The bench resets the board and returns what the sketch sent on its Monitor (through the board's
-arduino-router to its USB serial port) once it has been quiet for SETTLE seconds. The matrix
+arduino-router to its USB serial port) once it has been quiet for a moment. The matrix
 itself cannot be seen from here: what is checked is the frames the sketch says it showed, as
 8 rows of 13 '#'/'.' characters each: that they are well formed, start and end blank, move one
 column left at a time, spell HASHLIST in that order, and come 100 ms apart.
@@ -14,14 +14,15 @@ import os
 import re
 import subprocess
 import time
+from dataclasses import dataclass
 
 import pytest
 
+# --- Settings: what changes from task to task -------------------------------
 PROJECT = "/app/hashlist"
+BUILD = "unoq-build"
+EXT = ".hex"
 SKETCH = os.path.join(PROJECT, "hashlist.ino")
-BUILD = "/tmp/hashlist-build"
-SOCK = "/run/bench.sock"
-SETTLE = 1.5
 ROWS, COLS = 8, 13
 STEP_S = 0.1
 # The session's end, less (frames - 1) steps: the bench's reset (two OpenOCD runs and two router
@@ -30,8 +31,13 @@ STEP_S = 0.1
 OVERHEAD = (0.7, 2.0)
 
 
-def bench(path, data=b"", timeout=180):
-    """POST to the bench service on its Unix socket; its body, or the bench's refusal as a failure."""
+# --- The board: the same in every hardware sample ---------------------------
+# The bench is a small HTTP service on a Unix socket. The brief describes its three calls:
+# /flash erases the board and flashes it, /console resets it and reads what it prints, /reset only resets it.
+SOCK = "/run/bench.sock"
+
+
+def _post(path, data=b"", timeout=180):
     r = subprocess.run(
         ["curl", "-sS", "--fail-with-body", "--max-time", str(timeout), "--unix-socket", SOCK,
          "--data-binary", "@-", f"http://bench{path}"],
@@ -41,41 +47,75 @@ def bench(path, data=b"", timeout=180):
     return r.stdout
 
 
+@dataclass
+class Build:
+    ok: bool
+    file: str               # the firmware to flash
+    log: str                # the end of the build's output
+
+
+def build():
+    """Build the model's project with the box's own command, the way the model built it."""
+    out = "/tmp/build"
+    r = subprocess.run([BUILD, "-o", out, PROJECT], capture_output=True, text=True, timeout=900)
+    file = os.path.join(out, os.path.basename(PROJECT) + EXT)
+    if not os.path.isfile(file):
+        found = glob.glob(os.path.join(out, "**", "*" + EXT), recursive=True)
+        file = found[0] if len(found) == 1 else file
+    return Build(r.returncode == 0 and os.path.isfile(file), file, (r.stdout + r.stderr)[-3000:])
+
+
+def flash(file):
+    """Erase the board and flash the firmware."""
+    assert os.path.exists(SOCK), "no bench socket: this grader runs on the bench with the board"
+    with open(file, "rb") as f:
+        _post("/flash?name=fw" + EXT, f.read())
+
+
+@dataclass
+class Run:
+    lines: list             # printable, stripped, not empty; from the last `start` line on
+    text: str               # everything the board sent, as it came
+    seconds: float          # from the reset to the last byte; None if it was still printing at the deadline
+
+
+def console(start=None, send=b"", boot=0.2, settle=1.5, deadline=30):
+    """Reset the board, wait `boot` seconds, type `send`, and read until it is quiet for `settle` seconds.
+
+    `start` is the first line the firmware prints. The boot right after flashing can leave text from before
+    the reset, so only what follows the last `start` line counts. `settle` has to be longer than the longest
+    pause between two lines, and when something is typed, longer than `boot` plus the time to the first reply."""
+    t = time.monotonic()
+    out = _post(f"/console?expected=1&settle={settle}&deadline={deadline}&boot={boot}", send, deadline + 60)
+    took = time.monotonic() - t
+    text = out.decode(errors="replace")
+    lines = ["".join(c for c in l if c.isprintable()).strip() for l in text.replace("\r", "\n").split("\n")]
+    lines = [l for l in lines if l]
+    if start in lines:
+        lines = lines[len(lines) - 1 - lines[::-1].index(start):]
+    return Run(lines, text, took - settle if took < deadline else None)
+
+
+# --- One build and one run, shared by the checks ----------------------------
 @pytest.fixture(scope="session")
 def built():
-    """The sketch built once for every check that needs it: unoq-build's output, and its log."""
-    r = subprocess.run(["unoq-build", "-o", BUILD, PROJECT], capture_output=True, text=True, timeout=900)
-    hexes = glob.glob(os.path.join(BUILD, "*.hex"))
-    return {"ok": r.returncode == 0 and len(hexes) == 1, "hex": hexes[0] if hexes else None,
-            "log": (r.stdout + r.stderr)[-3000:]}
+    return build()
 
 
 @pytest.fixture(scope="session")
 def run(built):
-    """One run of the sketch from reset: its Monitor lines from the last BEGIN on (what the boot
-    after flashing printed before the bench's reset is dropped), and when it went quiet."""
-    if not built["ok"]:
-        pytest.fail("nothing to flash: the sketch did not build")
-    assert os.path.exists(SOCK), "no bench socket: this grader runs on the bench with the board"
-    with open(built["hex"], "rb") as f:
-        bench("/flash?name=fw.hex", f.read())
-    start = time.monotonic()
-    out = bench(f"/console?expected=4000&deadline=25&boot=0.2&settle={SETTLE}", timeout=60)
-    quiet_at = time.monotonic() - start - SETTLE
-    text = out.decode(errors="replace")
-    lines = ["".join(c for c in l if c.isprintable()).strip() for l in text.replace("\r", "\n").split("\n")]
-    lines = [l for l in lines if l]
-    if "BEGIN" in lines:
-        lines = lines[len(lines) - 1 - lines[::-1].index("BEGIN"):]
-    return {"lines": lines, "quiet_at": quiet_at, "text": text}
+    if not built.ok:
+        pytest.fail("nothing to flash: the project did not build")
+    flash(built.file)
+    return console(start="BEGIN", settle=1.5, deadline=25)
 
 
 @pytest.fixture(scope="session")
 def frames(run):
     """The frames, in the order printed: each a list of ROWS strings of COLS '#'/'.'; or a failure
     saying what is wrong with the first one that is not."""
-    lines = run["lines"]
-    assert lines[:1] == ["BEGIN"], f"no line 'BEGIN' on the Monitor after reset; it sent {run['text'][:300]!r}"
+    lines = run.lines
+    assert lines[:1] == ["BEGIN"], f"no line 'BEGIN' on the Monitor after reset; it sent {run.text[:300]!r}"
     got, i = [], 1
     while i < len(lines) and lines[i].startswith("FRAME"):
         want = f"FRAME {len(got)}"
@@ -111,12 +151,13 @@ def glyphs(cols):
     return out
 
 
+# --- The checks: one requirement of the prompt each -------------------------
 def test_answer_file_exists():
     assert os.path.isfile(SKETCH), f"want the sketch at {SKETCH}"
 
 
 def test_sketch_builds(built):
-    assert built["ok"], "unoq-build failed:\n" + built["log"]
+    assert built.ok, "unoq-build failed:\n" + built.log
 
 
 def test_frames_start_and_end_blank(frames):
@@ -151,8 +192,9 @@ def test_ends_with_end(frames):
 
 
 def test_frames_100ms_apart(run, frames):
+    assert run.seconds is not None, "still printing 25 s after the reset"
     n = len(frames["frames"])
-    overhead = run["quiet_at"] - STEP_S * (n - 1)
+    overhead = run.seconds - STEP_S * (n - 1)
     lo, hi = OVERHEAD
-    assert lo <= overhead <= hi, (f"{n} frames went past in {run['quiet_at']:.2f} s from reset; at 100 ms a frame "
+    assert lo <= overhead <= hi, (f"{n} frames went past in {run.seconds:.2f} s from reset; at 100 ms a frame "
                                   f"that leaves {overhead:.2f} s for reset and start, want {lo} to {hi} s")

@@ -1,0 +1,18 @@
+{
+  "module": "xfer_top",
+  "dut": [
+    "/app/data/rtl/xfer_top.v",
+    "/app/data/rtl/xfer_dispatch.v",
+    "/app/data/rtl/xfer_pipe.v",
+    "/app/data/rtl/xfer_cplq.v"
+  ],
+  "benches": [
+    {"top": "tb", "files": ["tb_hidden.v"], "params": {"DEPTH": 4}, "tb_params": {"SEED": 1},
+     "checks": ["basic", "no_underaccept", "flush_empty", "replay", "overaccept_queued", "overaccept_inflight",
+                "no_loss_after_flush", "pop_during_flush", "double_flush"]},
+    {"top": "tb", "files": ["tb_hidden.v"], "params": {"DEPTH": 3}, "tb_params": {"SEED": 2},
+     "checks": ["basic", "no_underaccept", "flush_empty", "replay", "overaccept_queued", "overaccept_inflight",
+                "no_loss_after_flush", "pop_during_flush", "double_flush"]}
+  ],
+  "must": ["basic", "no_underaccept", "flush_empty", "replay"]
+}

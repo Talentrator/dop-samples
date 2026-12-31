@@ -1,1 +1,0 @@
-naive_b: uses led1 because the board calls it LED1. Zephyr counts from led0, so LED2 blinks. The console output is perfect; only the pin shows it.

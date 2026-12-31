@@ -1,0 +1,9 @@
+{
+  "title": "Design a spacer sleeve in FreeCAD",
+  "criteria": [],
+  "artifacts": [
+    "/app/part.FCStd",
+    "/app/part.py"
+  ],
+  "primary_artifact": "/app/part.FCStd"
+}

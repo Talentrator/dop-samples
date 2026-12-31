@@ -1,1 +1,0 @@
-naive_b: a 64-byte line buffer, so longer lines are cut short before they are hashed.

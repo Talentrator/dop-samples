@@ -1,0 +1,29 @@
+{
+  "module": "mult_pick",
+  "dut": [
+    "/app/data/mult_pick.v"
+  ],
+  "benches": [
+    {
+      "top": "tb",
+      "files": [
+        "tb_hidden.v"
+      ],
+      "params": {},
+      "tb_params": {},
+      "checks": [
+        "product",
+        "one_clock",
+        "holds",
+        "reset"
+      ]
+    }
+  ],
+  "must": [
+    "product",
+    "one_clock",
+    "holds",
+    "reset",
+    "timing_met"
+  ]
+}

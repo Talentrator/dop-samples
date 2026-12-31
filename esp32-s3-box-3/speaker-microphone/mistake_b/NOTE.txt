@@ -1,1 +1,0 @@
-naive_b: always names the strongest frequency, even when nothing is playing, so silence has a pitch.

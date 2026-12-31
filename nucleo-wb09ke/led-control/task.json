@@ -1,0 +1,8 @@
+{
+  "title": "Control the NUCLEO-WB09KE's three LEDs and read their pins",
+  "criteria": [],
+  "artifacts": [
+    "/app/leds/"
+  ],
+  "primary_artifact": "/app/leds/"
+}

@@ -1,0 +1,1 @@
+You are an analog designer working in SKY130. /app/data/design.spice is the circuit. In /app/data, `make` runs a short simulation with ngspice, and `make spice` runs the public cases and prints every measurement. /app/data/spice holds the tools, and validate.py there the exact netlist rules.

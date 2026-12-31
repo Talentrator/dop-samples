@@ -1,0 +1,51 @@
+One objective per task
+======================
+Keep hard limits on timing, accuracy, current and resources even when
+another quantity earns the tiers. Use a single choice below, in both
+the public and full files. These fragments show units, not default specs.
+
+Energy: "objective":{"unit":"nJ","tiers":[0.00065,0.00060,0.00055]}
+{"id":"sample","op":"integral","signal":"supply","ns":[5,10],"max":0.0007,"goal":true}
+0.00055 nJ = 0.55 pJ. Use equal, complete windows when comparing cycles.
+
+Power: "objective":{"unit":"W","tiers":[0.00032,0.00030,0.00028]}
+{"id":"on","op":"integral","signal":"supply","mean":true,"ns":[10,30],"max":0.00035,"goal":true}
+For a settled sleep interval use a separate mandatory limit:
+{"id":"idle","op":"integral","signal":"idle_supply","mean":true,"ns":[30,40],"max":0.00001}
+Sum the nonnegative part of each power pin's signed mean. A bias pin
+still counts when VDD is off. Keep a supply budget over the whole run.
+
+Held error: "objective":{"unit":"V","tiers":[0.0045,0.003,0.00165]}
+{"id":"hold","op":"window_extrema","signal":"out","mode":"absmax","target_v":1.35,"ns":[18.8,28.8],"max":0.006,"goal":true}
+Use each plateau's required output value, even after the input changes.
+A channel switch can also use one distinct target per selected channel.
+For an input kickback limit use err_PIN with the actual series source
+node as its baseline. For a differential zero target use diff_P_Q.
+In all cases measure the full window, including any switching disturbance.
+
+Gated clock
+===========
+Use a finite-slew enable, two rising edges, an intervening off interval
+and a final shutdown. State the initial and disabled levels. For example,
+use a rise centered at 2.1 ns followed by this measurement:
+{"id":"wake","op":"oscillate","signal":"out","event":{"pin":"en","edge":"rise","index":1,"at_ns":2.1,"radius_ns":0.08},"ns":[0,23.5],"period_ns":[0.15,2.1],"duty":[0.25,0.75],"cycles":8,"max":4.5,"goal":true}
+With delay scoring use e.g. "tiers_ns":[1.8,1.35,1.05]. Add another
+oscillate check for the second rising edge, with index 2 and its own at_ns.
+Following EACH active window, require a separate absolute hold_logic
+check with max:0 on that output, before the next start. Also bound idle
+power and total active power. Anchor starts to the actual input pin.
+Allow room in the observation for a complete startup and at least eight
+cycles. Keep tmax at most one quarter of the shortest permitted phase.
+
+Arm below or at 20% of VDD. Time a rise at 80% and a fall at 20% by linear
+interpolation. Carry the last confirmed rail into the observation window.
+Allow only one 50% crossing between opposite edges, also in the final
+partial cycle. A touch without a side change does not count. Time a
+confirmed crossing at first contact. Each period
+between two rises must pass period_ns, duty for both the fraction above
+half supply and (fall-rise)/period,
+and continuous sample spans of at least 5% of that period in each rail
+band. The last partial interval must still admit a permitted period and
+duty given the observed crossings. Delay is the time to the first rising
+edge of the final unbroken sequence of at least cycles qualified periods.
+Do not score absolute phase or claim jitter or phase-noise measurements.

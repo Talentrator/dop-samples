@@ -1,0 +1,8 @@
+{
+  "title": "Read the xG24 Dev Kit's temperature and humidity sensor",
+  "criteria": [],
+  "artifacts": [
+    "/app/climate/"
+  ],
+  "primary_artifact": "/app/climate/"
+}

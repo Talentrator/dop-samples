@@ -1,0 +1,8 @@
+{
+  "title": "Shrink a block that has two multipliers",
+  "criteria": [],
+  "artifacts": [
+    "/app/data/mult_pick.v"
+  ],
+  "primary_artifact": "/app/data/mult_pick.v"
+}

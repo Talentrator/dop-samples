@@ -1,0 +1,8 @@
+{
+  "title": "Set the ESP32-C5's RGB LED and prove which color it was sent",
+  "criteria": [],
+  "artifacts": [
+    "/app/color/"
+  ],
+  "primary_artifact": "/app/color/"
+}

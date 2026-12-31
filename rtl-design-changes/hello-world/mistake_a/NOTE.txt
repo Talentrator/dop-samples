@@ -1,1 +1,0 @@
-naive_a: enable wins over load, so a load is lost whenever the counter is also counting.

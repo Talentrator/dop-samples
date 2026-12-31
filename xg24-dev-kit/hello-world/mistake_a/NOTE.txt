@@ -1,1 +1,0 @@
-naive_a: lights each color for 1 s instead of 0.5 s, so the 20 colors take 20 s instead of 10.

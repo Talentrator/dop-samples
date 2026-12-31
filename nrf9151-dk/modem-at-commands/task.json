@@ -1,0 +1,8 @@
+{
+  "title": "Talk to the nRF9151 DK's LTE modem with AT commands",
+  "criteria": [],
+  "artifacts": [
+    "/app/modem/"
+  ],
+  "primary_artifact": "/app/modem/"
+}

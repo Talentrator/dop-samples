@@ -1,1 +1,0 @@
-naive_a: ArduinoGraphics text drawn from x = 0, so the text is already on the matrix in FRAME 0 and only scrolls off: the first frame is not blank.

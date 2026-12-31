@@ -1,0 +1,9 @@
+{
+  "title": "Find the drag of a slow oil stream on a cylinder",
+  "criteria": [],
+  "artifacts": [
+    "/app/answer.txt",
+    "/app/cfd/"
+  ],
+  "primary_artifact": "/app/answer.txt"
+}

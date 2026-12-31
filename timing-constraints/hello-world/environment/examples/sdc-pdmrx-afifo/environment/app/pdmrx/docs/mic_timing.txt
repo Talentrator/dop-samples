@@ -1,0 +1,14 @@
+Digital MEMS microphone, PDM output -- data sheet excerpt (interface timing)
+===========================================================================
+Two microphones share one data line. SELECT = GND: the microphone drives DATA after the rising edge of CLK and
+releases it after the falling edge. SELECT = VDD: it drives after the falling edge and releases after the rising
+edge. The receiver samples each microphone on the edge that ends its drive window.
+
+Parameter                                           Symbol  Min    Typ    Max    Unit
+Clock frequency                                     fCLK    1.0    3.072  3.3    MHz
+Clock duty cycle                                            40     50     60     %
+Delay from the driving CLK edge to DATA driven      tDD     18     -      -      ns
+Delay from the driving CLK edge to DATA valid       tDV     -      -      65     ns
+Delay from the releasing CLK edge to DATA high-Z    tHZ     2      -      15     ns
+All timing at the microphone pins, 3.3 V, 30 pF load on DATA.
+On this board the left microphone has SELECT = GND and the right microphone SELECT = VDD.

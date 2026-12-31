@@ -1,0 +1,8 @@
+{
+  "title": "Blink the nRF52840 DK's LED1 for 10 seconds and say hello",
+  "criteria": [],
+  "artifacts": [
+    "/app/blinky/"
+  ],
+  "primary_artifact": "/app/blinky/"
+}

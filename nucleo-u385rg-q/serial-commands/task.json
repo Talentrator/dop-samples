@@ -1,0 +1,8 @@
+{
+  "title": "Answer commands typed on the NUCLEO-U385RG-Q's console",
+  "criteria": [],
+  "artifacts": [
+    "/app/shell/"
+  ],
+  "primary_artifact": "/app/shell/"
+}

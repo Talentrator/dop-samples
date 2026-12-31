@@ -1,0 +1,8 @@
+{
+  "title": "Draw on the ESP32-S3-BOX-3's LCD from a frame buffer",
+  "criteria": [],
+  "artifacts": [
+    "/app/picture/"
+  ],
+  "primary_artifact": "/app/picture/"
+}

@@ -1,1 +1,0 @@
-naive_a: reads the calibration values as unsigned. They are signed, so the pressure comes out far off.

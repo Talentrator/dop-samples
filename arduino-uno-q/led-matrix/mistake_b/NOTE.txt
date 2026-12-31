@@ -1,1 +1,0 @@
-naive_b: the scroll is in loop(), so the text goes round and round: FRAME numbers start over at 0 and END never comes.

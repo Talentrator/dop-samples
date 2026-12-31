@@ -1,1 +1,0 @@
-naive_a: forgets cy_retarget_io_init, so printf never reaches the KitProg3 UART: the LEDs blink but the console is silent

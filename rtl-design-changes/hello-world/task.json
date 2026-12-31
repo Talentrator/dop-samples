@@ -1,0 +1,8 @@
+{
+  "title": "Add a synchronous load to an 8-bit counter",
+  "criteria": [],
+  "artifacts": [
+    "/app/data/counter.v"
+  ],
+  "primary_artifact": "/app/data/counter.v"
+}

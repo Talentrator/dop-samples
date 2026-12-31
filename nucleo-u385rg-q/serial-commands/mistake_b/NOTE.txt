@@ -1,1 +1,0 @@
-naive_b: treats the numbers as unsigned, so negative sums come out wrong.

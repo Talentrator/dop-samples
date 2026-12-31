@@ -1,1 +1,0 @@
-naive_a: 1 s in each half instead of 0.5 s, so the blinking takes 20 s.

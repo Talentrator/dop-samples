@@ -1,0 +1,11 @@
+{
+  "module": "fir",
+  "dut": ["/app/data/fir.v"],
+  "benches": [
+    {"top": "tb", "files": ["tb_hidden.v"], "params": {"DW": 12}, "tb_params": {"SEED": 1},
+     "checks": ["exact", "back_to_back", "coef_reload", "reset_midway", "latency"]},
+    {"top": "tb", "files": ["tb_hidden.v"], "params": {"DW": 8}, "tb_params": {"SEED": 2},
+     "checks": ["exact", "back_to_back", "coef_reload", "reset_midway", "latency"]}
+  ],
+  "must": ["exact", "back_to_back", "coef_reload", "reset_midway", "latency", "timing_met", "power_1590uw"]
+}

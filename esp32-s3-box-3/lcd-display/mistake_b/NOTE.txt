@@ -1,1 +1,0 @@
-naive_b: forgets that the LCD takes the high byte first, so every color is wrong on the screen.

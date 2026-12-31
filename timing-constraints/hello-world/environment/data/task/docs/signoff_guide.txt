@@ -1,0 +1,27 @@
+pwm_top: timing sign-off guide
+==============================
+
+Clock
+  clk comes from the board's oscillator at 100 MHz, 50 % duty.
+  Setup uncertainty 0.20 ns, hold uncertainty 0.05 ns.
+
+Inputs load, duty[7:0]
+  Driven by the microcontroller, which runs from the same oscillator.
+  Its clock-to-output delay is 1.0 ns at least and 3.5 ns at most.
+  The board tracks add 0.2 ns at least and 0.6 ns at most.
+  Model the driver as sky130_fd_sc_hd__buf_2, output pin X.
+
+Output pwm
+  Goes to a gate driver that samples it with the same clock.
+  The gate driver needs 1.8 ns of setup and 0.4 ns of hold.
+  The board tracks add 0.2 ns at least and 0.6 ns at most.
+  Load 0.02 pF.
+
+Reset rst_n
+  Asynchronous, held for many clocks, and synchronised outside the block. It is not timed.
+  Give it an input transition of 0.25 ns.
+
+The SDC reader
+  It takes create_clock, set_clock_uncertainty, set_input_delay, set_output_delay, set_false_path,
+  set_driving_cell, set_input_transition, set_load, set_units and the get_ and all_ commands.
+  Units are ns and pF. No source, puts or file access.
