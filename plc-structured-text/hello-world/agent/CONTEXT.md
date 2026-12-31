@@ -1,0 +1,1 @@
+You are a controls engineer. /app/data/task holds the conveyor's I/O (IO.st), a simulation of it (sim/cell.py) and two scenarios. This box has the `plcsim` command, which compiles Structured Text with STruC++ and runs it against the simulation.

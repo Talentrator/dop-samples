@@ -1,0 +1,129 @@
+// plcsim host: the "CPU" that runs a STruC++-compiled configuration one scan per request, in lock-step with
+// the plant model. Protocol on stdin/stdout (binary, little-endian):
+//   start:   "PLCSIM1\n", uint32 located count, per located var {uint8 area, uint8 size, uint16 byte, uint8 bit,
+//            3 pad bytes}, int64 base scan interval in ns
+//   per scan: in  int64 time_ns (since this power-up), int64 clock_ns (real-time clock), n_in input-image bytes
+//             out uint8 status (0 ok, 1 runtime fault), n_out output-image bytes;
+//                 after a fault also uint32 length and the message
+// Every scan: inputs are copied into the located %I variables, every task due at time_ns runs its programs,
+// the located %Q variables are copied out. TIME() counts from this power-up, as a PLC's tick does; CURRENT_DT()
+// is the battery-backed real-time clock, which runs on through a power loss. Both follow simulated time only.
+#include "prog.hpp"
+
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <exception>
+#include <string>
+#include <unistd.h>
+
+using namespace strucpp;
+
+static bool read_full(void* buf, size_t n) {
+    char* p = static_cast<char*>(buf);
+    while (n) {
+        ssize_t r = ::read(0, p, n);
+        if (r <= 0) return false;
+        p += r; n -= static_cast<size_t>(r);
+    }
+    return true;
+}
+
+static void write_full(const void* buf, size_t n) {
+    const char* p = static_cast<const char*>(buf);
+    while (n) {
+        ssize_t r = ::write(1, p, n);
+        if (r <= 0) std::exit(3);
+        p += r; n -= static_cast<size_t>(r);
+    }
+}
+
+static size_t width(LocatedSize s) {
+    switch (s) {
+        case LocatedSize::Byte: return 1;
+        case LocatedSize::Word: return 2;
+        case LocatedSize::DWord: return 4;
+        case LocatedSize::LWord: return 8;
+        default: return 0;
+    }
+}
+
+int main(int argc, char** argv) {
+    if (argc < 3) return 2;
+    const size_t n_in = static_cast<size_t>(std::atol(argv[1]));
+    const size_t n_out = static_cast<size_t>(std::atol(argv[2]));
+    // 26 Nov 2026 06:00:00 UTC, so CURRENT_DT() is the simulated clock, never the host's
+    const int64_t dt_base = 1795672800LL * 1000000000LL;
+
+    Configuration_@CONFIG@* cfg = new Configuration_@CONFIG@();
+    int64_t base = 0;
+    ResourceInstance* res = cfg->get_resources();
+    for (size_t r = 0; r < cfg->get_resource_count(); ++r)
+        for (size_t t = 0; t < res[r].task_count; ++t) {
+            int64_t iv = res[r].tasks[t].interval_ns;
+            if (iv > 0 && (base == 0 || iv < base)) base = iv;
+        }
+
+    write_full("PLCSIM1\n", 8);
+    uint32_t n = locatedVarsCount;
+    write_full(&n, 4);
+    for (uint32_t i = 0; i < n; ++i) {
+        uint8_t rec[8] = {0};
+        rec[0] = static_cast<uint8_t>(locatedVars[i].area);
+        rec[1] = static_cast<uint8_t>(locatedVars[i].size);
+        std::memcpy(rec + 2, &locatedVars[i].byte_index, 2);
+        rec[4] = locatedVars[i].bit_index;
+        write_full(rec, 8);
+    }
+    write_full(&base, 8);
+
+    std::string in(n_in, '\0'), out(n_out + 1, '\0');
+    int64_t now = 0, clock = 0;
+    while (read_full(&now, 8) && read_full(&clock, 8) && read_full(&in[0], n_in)) {
+        __CURRENT_TIME_NS = now;
+        __CURRENT_DT_NS = dt_base + clock;
+        for (uint32_t i = 0; i < n; ++i) {
+            const LocatedVar& v = locatedVars[i];
+            if (v.area != LocatedArea::Input || v.byte_index >= n_in) continue;
+            if (v.size == LocatedSize::Bit) {
+                *static_cast<bool*>(v.pointer) = ((static_cast<uint8_t>(in[v.byte_index]) >> v.bit_index) & 1) != 0;
+            } else if (v.byte_index + width(v.size) <= n_in) {
+                std::memcpy(v.pointer, &in[v.byte_index], width(v.size));
+            }
+        }
+        uint8_t status = 0;
+        std::string msg;
+        try {
+            for (size_t r = 0; r < cfg->get_resource_count(); ++r)
+                for (size_t t = 0; t < res[r].task_count; ++t) {
+                    const TaskInstance& task = res[r].tasks[t];
+                    if (task.interval_ns > 0 && now % task.interval_ns != 0) continue;
+                    for (size_t p = 0; p < task.program_count; ++p) task.programs[p]->run();
+                }
+        } catch (const std::exception& e) {
+            status = 1; msg = e.what();
+        } catch (...) {
+            status = 1; msg = "unknown runtime fault";
+        }
+        std::memset(&out[0], 0, out.size());
+        out[0] = static_cast<char>(status);
+        for (uint32_t i = 0; i < n; ++i) {
+            const LocatedVar& v = locatedVars[i];
+            if (v.area != LocatedArea::Output || v.byte_index >= n_out) continue;
+            if (v.size == LocatedSize::Bit) {
+                if (*static_cast<bool*>(v.pointer)) out[1 + v.byte_index] |= static_cast<char>(1u << v.bit_index);
+            } else if (v.byte_index + width(v.size) <= n_out) {
+                std::memcpy(&out[1 + v.byte_index], v.pointer, width(v.size));
+            }
+        }
+        write_full(out.data(), out.size());
+        if (status) {
+            uint32_t len = static_cast<uint32_t>(msg.size());
+            write_full(&len, 4);
+            write_full(msg.data(), msg.size());
+            return 1;
+        }
+    }
+    return 0;
+}

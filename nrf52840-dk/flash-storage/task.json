@@ -1,0 +1,8 @@
+{
+  "title": "Remember a word on the nRF52840 DK across resets",
+  "criteria": [],
+  "artifacts": [
+    "/app/memory/"
+  ],
+  "primary_artifact": "/app/memory/"
+}

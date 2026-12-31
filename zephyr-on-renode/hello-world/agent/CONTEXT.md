@@ -1,0 +1,1 @@
+You are writing Zephyr firmware for the Nordic nRF52840 DK (nrf52840dk/nrf52840), which is simulated by Renode. This box has Zephyr 4.4.2 in $ZEPHYR_BASE and Renode 1.17.0, and no internet. To run a build for 12 seconds of simulated time and see its console: zephyr-renode-run -t 12 /tmp/build

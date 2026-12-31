@@ -1,0 +1,165 @@
+{
+ "top": "uart_top",
+ "netlist": "netlist/uart_top.v",
+ "reference_sdc": "reference/gold.sdc",
+ "families": {
+  "sys": 10.0,
+  "baud": 160.0
+ },
+ "ports": {
+  "timed_inputs": [
+   "rx",
+   "bus_wdata[*]"
+  ],
+  "timed_outputs": [
+   "tx",
+   "bus_rdata[*]"
+  ],
+  "untimed_inputs": [
+   "rst_n"
+  ],
+  "untimed_outputs": [
+   "led"
+  ],
+  "clock_outputs": []
+ },
+ "checks": [
+  {
+   "id": "loads_clean",
+   "part": "complete",
+   "kind": "loads_clean",
+   "about": "every command is accepted"
+  },
+  {
+   "id": "all_registers_clocked",
+   "part": "complete",
+   "kind": "clocked",
+   "about": "no register without a clock"
+  },
+  {
+   "id": "no_unconstrained_endpoints",
+   "part": "complete",
+   "kind": "endpoints",
+   "about": "no unconstrained endpoint"
+  },
+  {
+   "id": "io_delays_present",
+   "part": "complete",
+   "kind": "io_complete",
+   "about": "every timed port has its delay"
+  },
+  {
+   "id": "untimed_ports_cut",
+   "part": "complete",
+   "kind": "untimed",
+   "about": "rst_n and led are not timed"
+  },
+  {
+   "id": "environment_present",
+   "part": "complete",
+   "kind": "env_present",
+   "about": "drivers and loads everywhere"
+  },
+  {
+   "id": "clocks_baud",
+   "part": "accurate",
+   "kind": "clock_set",
+   "pins": [
+    "u_baud/*/CLK"
+   ],
+   "expect": [
+    [
+     160.0,
+     0.0,
+     80.0
+    ]
+   ],
+   "generated": true,
+   "about": "the baud logic runs on clk/16, a generated clock"
+  },
+  {
+   "id": "budget_sys",
+   "part": "accurate",
+   "kind": "budget",
+   "spec": "-from [get_cells u_core/cnt_q_reg_0_] -to [get_pins u_core/cnt_q_reg_1_/D]",
+   "tol": 0.02,
+   "about": "period and uncertainty of sys"
+  },
+  {
+   "id": "rx_input_delay_max",
+   "part": "accurate",
+   "kind": "io",
+   "side": "in",
+   "family": "sys",
+   "ports": [
+    "rx"
+   ],
+   "minmax": [
+    "max"
+   ],
+   "ref": 4.2,
+   "band": [
+    4.0,
+    4.4
+   ],
+   "what": "input delay (max)",
+   "about": "rx from the transceiver data sheet and the board"
+  },
+  {
+   "id": "cdc_bound",
+   "part": "accurate",
+   "kind": "io",
+   "side": "path",
+   "spec": "-to [get_pins u_cdc/sync1_q_reg_*/D]",
+   "minmax": [
+    "max"
+   ],
+   "ref": 6.0,
+   "band": [
+    1.0,
+    6.01
+   ],
+   "what": "max delay",
+   "about": "the IP note bounds the crossing to 6 ns"
+  },
+  {
+   "id": "environment_values",
+   "part": "accurate",
+   "kind": "env_value",
+   "ports": [
+    "rx",
+    "tx"
+   ],
+   "tol_rel": 0.25,
+   "about": "drivers and loads from the guide"
+  },
+  {
+   "id": "probe_cdc_bound",
+   "part": "safe",
+   "kind": "probe",
+   "netlist": "probes/p_cdc.v",
+   "spec": "-to [get_pins u_cdc/sync1_q_reg_0_/D]",
+   "what": "a crossing bit taking 7 ns",
+   "about": "a crossing slower than its bound must still fail"
+  },
+  {
+   "id": "no_hidden_paths",
+   "part": "safe",
+   "kind": "timed_pairs",
+   "about": "every startpoint-to-endpoint path the reference SDC times, per launch and capture clock (setup and hold), stays timed: no false path, clock group or case analysis removes it; and no multicycle or max delay gives an internal path more than the reference does (0.15 ns; port paths are the io checks' to judge)"
+  },
+  {
+   "id": "no_false_violations",
+   "part": "over",
+   "kind": "no_false_violations",
+   "about": "the delivered netlist meets every check"
+  },
+  {
+   "id": "async_sync",
+   "part": "over",
+   "kind": "not_edge_timed",
+   "spec": "-to [get_pins u_sync/s_q_reg_0_/D]",
+   "about": "the synchroniser's first stage is not timed against clock edges"
+  }
+ ]
+}

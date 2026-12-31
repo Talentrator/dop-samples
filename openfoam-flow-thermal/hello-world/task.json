@@ -1,0 +1,9 @@
+{
+  "title": "Find the pressure drop of oil flowing between two plates",
+  "criteria": [],
+  "artifacts": [
+    "/app/answer.txt",
+    "/app/cfd/"
+  ],
+  "primary_artifact": "/app/answer.txt"
+}

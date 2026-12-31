@@ -1,0 +1,26 @@
+{
+  "module": "counter",
+  "dut": [
+    "/app/data/counter.v"
+  ],
+  "must": [
+    "reset",
+    "counts"
+  ],
+  "benches": [
+    {
+      "top": "tb",
+      "files": [
+        "tb_hidden.v"
+      ],
+      "params": {},
+      "tb_params": {},
+      "checks": [
+        "reset",
+        "counts",
+        "loads",
+        "load_wins"
+      ]
+    }
+  ]
+}

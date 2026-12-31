@@ -1,0 +1,8 @@
+{
+  "title": "Size a two-stage driver for a load ten times larger",
+  "criteria": [],
+  "artifacts": [
+    "/app/data/design.spice"
+  ],
+  "primary_artifact": "/app/data/design.spice"
+}

@@ -1,0 +1,28 @@
+{
+  "top": "mult_pick",
+  "params": {},
+  "sdc": "constraint.sdc",
+  "abc_delay_ps": 6000,
+  "checks": [
+    {
+      "name": "timing_met",
+      "metric": "wns_ns",
+      "min": 0.0
+    },
+    {
+      "name": "area_4000",
+      "metric": "area_um2",
+      "max": 4000
+    },
+    {
+      "name": "area_3200",
+      "metric": "area_um2",
+      "max": 3200
+    },
+    {
+      "name": "area_2700",
+      "metric": "area_um2",
+      "max": 2700
+    }
+  ]
+}

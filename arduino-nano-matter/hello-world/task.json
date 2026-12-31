@@ -1,0 +1,8 @@
+{
+  "title": "Say hello and cycle the Arduino Nano Matter's RGB LED for 10 seconds",
+  "criteria": [],
+  "artifacts": [
+    "/app/hello_blink/"
+  ],
+  "primary_artifact": "/app/hello_blink/"
+}

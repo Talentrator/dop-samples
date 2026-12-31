@@ -1,0 +1,8 @@
+{
+  "title": "Read the air pressure with the PSoC 6 AI Kit",
+  "criteria": [],
+  "artifacts": [
+    "/app/barometer/"
+  ],
+  "primary_artifact": "/app/barometer/"
+}

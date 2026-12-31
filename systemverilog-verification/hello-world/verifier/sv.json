@@ -1,0 +1,16 @@
+{
+  "dut": "dut_top",
+  "verif": "/app/data/verif",
+  "tb": "tb.sv",
+  "tb_top": "tb",
+  "sva": "dut_top_sva.sv",
+  "sva_module": "dut_top_sva",
+  "monitor": ["harness/fcov.sv"],
+  "sva_harness": "harness/sva_harness.sv",
+  "sva_harness_top": "sva_harness",
+  "seeds": 3,
+  "harness_seeds": 2,
+  "mutant_share": 0.95,
+  "sva_share": 0.5,
+  "budget": {"build_s": 120, "run_s": 10}
+}

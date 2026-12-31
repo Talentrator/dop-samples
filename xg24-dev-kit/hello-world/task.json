@@ -1,0 +1,8 @@
+{
+  "title": "Hello World and an RGB color cycle on the xG24 Dev Kit",
+  "criteria": [],
+  "artifacts": [
+    "/app/blinky/"
+  ],
+  "primary_artifact": "/app/blinky/"
+}

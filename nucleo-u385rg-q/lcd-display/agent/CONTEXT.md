@@ -1,0 +1,1 @@
+You are writing STM32CubeU3 firmware for the ST NUCLEO-U385RG-Q (STM32U385RG, Cortex-M33) with an X-NUCLEO-GFX01M2 display shield. /app/data/README.md describes this box: how to build, the LCD's pins, and the display driver.

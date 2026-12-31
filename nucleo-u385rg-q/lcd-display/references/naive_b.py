@@ -1,0 +1,13 @@
+"""naive_b: takes the colors for BGR, so red and blue are swapped."""
+
+from pathlib import Path
+
+FILES = {
+    'picture/CMakeLists.txt': 'cmake_minimum_required(VERSION 3.22)\nproject(picture C ASM)\ninclude($ENV{STM32U3_CMAKE}/stm32u3.cmake)\nstm32u3_firmware(picture\n  SOURCES main.c\n  INCLUDES .\n  GFX01M2)\n',
+    'picture/main.c': '/* picture: draws on the X-NUCLEO-GFX01M2\'s LCD, then reads pixels back out of the LCD on request */\n#include <stdio.h>\n#include <stdlib.h>\n#include "stm32u3xx_hal.h"\n#include "gfx01m2.h"\n\nstatic UART_HandleTypeDef huart1;\nstatic volatile char rx[1024];\nstatic volatile unsigned head;\nstatic unsigned tail;\n\nint __io_putchar(int ch)\n{\n  uint8_t c = (uint8_t)ch;\n  HAL_UART_Transmit(&huart1, &c, 1, HAL_MAX_DELAY);\n  return ch;\n}\n\nvoid SysTick_Handler(void) { HAL_IncTick(); }\n\n/* The grader types its lines back to back, so bytes arrive while a reply is still being sent */\nvoid USART1_IRQHandler(void)\n{\n  if (USART1->ISR & USART_ISR_ORE) USART1->ICR = USART_ICR_ORECF;\n  while (USART1->ISR & USART_ISR_RXNE_RXFNE) rx[head++ % sizeof rx] = (char)USART1->RDR;\n}\n\nstatic void console_init(void)\n{\n  GPIO_InitTypeDef gpio = {0};\n\n  __HAL_RCC_USART1_CLK_ENABLE();\n  __HAL_RCC_GPIOA_CLK_ENABLE();\n  gpio.Pin = GPIO_PIN_9 | GPIO_PIN_10;     /* TX, RX */\n  gpio.Mode = GPIO_MODE_AF_PP;\n  gpio.Pull = GPIO_PULLUP;\n  gpio.Alternate = GPIO_AF7_USART1;\n  HAL_GPIO_Init(GPIOA, &gpio);\n  huart1.Instance = USART1;\n  huart1.Init.BaudRate = 115200;\n  huart1.Init.Mode = UART_MODE_TX_RX;\n  HAL_UART_Init(&huart1);\n  HAL_NVIC_EnableIRQ(USART1_IRQn);\n  USART1->CR1 |= USART_CR1_RXNEIE_RXFNEIE;\n}\n\nstatic void read_line(char *line, unsigned size)\n{\n  unsigned n = 0;\n  for (;;) {\n    while (tail == head) {}\n    char c = rx[tail++ % sizeof rx];\n    if (c == \'\\n\') break;\n    if (c != \'\\r\' && n < size - 1) line[n++] = c;\n  }\n  line[n] = 0;\n}\n\nint main(void)\n{\n  char line[80];\n\n  HAL_Init();\n  console_init();\n  gfx_lcd_init();\n  gfx_lcd_fill(0, 0, GFX_LCD_WIDTH, GFX_LCD_HEIGHT, GFX_RED);\n  gfx_lcd_fill(20, 40, 120, 60, GFX_BLUE);\n  gfx_lcd_fill(100, 200, 50, 100, GFX_GREEN);\n  printf("ready\\r\\n");\n\n  for (;;) {\n    read_line(line, sizeof line);\n    /* strtol, not sscanf: sscanf needs more than the 1 KB of stack ST\'s startup code allows, and faults */\n    char *end;\n    int x = strtol(line, &end, 10), y = strtol(end, NULL, 10);\n    printf("%d %d %04X\\r\\n", x, y, gfx_lcd_pixel(x, y));\n  }\n}\n',
+}
+
+for name, body in FILES.items():
+    path = Path("/app") / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(body)

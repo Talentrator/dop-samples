@@ -1,0 +1,8 @@
+{
+  "title": "Play a tone on the ESP32-S3-BOX-3 and hear it back",
+  "criteria": [],
+  "artifacts": [
+    "/app/echo/"
+  ],
+  "primary_artifact": "/app/echo/"
+}

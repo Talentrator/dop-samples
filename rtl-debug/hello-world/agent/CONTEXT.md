@@ -1,0 +1,1 @@
+You are debugging Verilog. /app/data/rtl holds the design, a small FIFO in three modules. In /app/data, `make` runs the failure on Icarus Verilog and `make check` runs Verilator's lint and Yosys's synthesis.

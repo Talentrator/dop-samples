@@ -1,0 +1,483 @@
+{
+ "top": "pdmrx_top",
+ "netlist": "netlist/pdmrx_top.v",
+ "reference_sdc": "reference/gold.sdc",
+ "families": {
+  "hclk": 20.0,
+  "aud": 8.138,
+  "pdm": 325.52
+ },
+ "ports": {
+  "timed_inputs": [
+   "psel",
+   "penable",
+   "pwrite",
+   "paddr[*]",
+   "pwdata[*]",
+   "pdm_dat"
+  ],
+  "timed_outputs": [
+   "prdata[*]",
+   "pready",
+   "irq"
+  ],
+  "untimed_inputs": [
+   "hresetn"
+  ],
+  "untimed_outputs": [],
+  "clock_outputs": [
+   "pdm_clk"
+  ]
+ },
+ "checks": [
+  {
+   "id": "loads_clean",
+   "part": "complete",
+   "kind": "loads_clean",
+   "about": "every command in the SDC is accepted by the sign-off flow"
+  },
+  {
+   "id": "all_registers_clocked",
+   "part": "complete",
+   "kind": "clocked",
+   "about": "no register without a clock"
+  },
+  {
+   "id": "no_unconstrained_endpoints",
+   "part": "complete",
+   "kind": "endpoints",
+   "about": "no unconstrained endpoint apart from the forwarded clock output"
+  },
+  {
+   "id": "io_delays_present",
+   "part": "complete",
+   "kind": "io_complete",
+   "about": "every timed input and output has its delay"
+  },
+  {
+   "id": "untimed_ports_cut",
+   "part": "complete",
+   "kind": "untimed",
+   "about": "hresetn is not timed"
+  },
+  {
+   "id": "environment_present",
+   "part": "complete",
+   "kind": "env_present",
+   "about": "every input has a driving cell or transition and every output a load"
+  },
+  {
+   "id": "clocks_hclk",
+   "part": "accurate",
+   "kind": "clock_set",
+   "pins": [
+    "u_regs/*/CLK"
+   ],
+   "expect": [
+    [
+     20.0,
+     0.0,
+     10.0
+    ]
+   ],
+   "about": "the register block runs on hclk, 50 MHz"
+  },
+  {
+   "id": "clocks_audio",
+   "part": "accurate",
+   "kind": "clock_set",
+   "pins": [
+    "u_gain/*/CLK",
+    "u_fifo/wbin_q_reg_*/CLK"
+   ],
+   "expect": [
+    [
+     8.138,
+     0.0,
+     4.069
+    ]
+   ],
+   "about": "the gain stage and FIFO write side run on clk_aud, 122.88 MHz"
+  },
+  {
+   "id": "clocks_pdm",
+   "part": "accurate",
+   "kind": "clock_set",
+   "pins": [
+    "u_pdm/dec_q_reg_*/CLK",
+    "u_pdm/dat_r_q_reg/CLK",
+    "u_pdm/dat_l_q_reg/CLK"
+   ],
+   "expect": [
+    [
+     325.52,
+     0.0,
+     179.04
+    ]
+   ],
+   "tol": 0.1,
+   "generated": true,
+   "about": "the PDM capture and decimator run on clk_aud divided by 40, high for 22 of the 40 cycles, defined as a generated clock"
+  },
+  {
+   "id": "budget_hclk",
+   "part": "accurate",
+   "kind": "budget",
+   "spec": "-from [get_cells u_regs/pready_reg] -to [get_pins u_regs/pready_reg/D]",
+   "tol": 0.02,
+   "about": "hclk register paths: period and uncertainty (setup 0.20 ns, hold 0.05 ns)"
+  },
+  {
+   "id": "budget_audio",
+   "part": "accurate",
+   "kind": "budget",
+   "spec": "-from [get_cells u_fifo/wbin_q_reg_0_] -to [get_pins u_fifo/wbin_q_reg_1_/D]",
+   "tol": 0.02,
+   "about": "clk_aud register paths: period and uncertainty (setup 0.18 ns, hold 0.05 ns)"
+  },
+  {
+   "id": "budget_pdm",
+   "part": "accurate",
+   "kind": "budget",
+   "spec": "-from [get_cells u_pdm/dec_q_reg_0_] -to [get_pins u_pdm/dec_q_reg_1_/D]",
+   "tol": 0.02,
+   "about": "PDM clock register paths: 325.52 ns and the clk_aud uncertainty"
+  },
+  {
+   "id": "budget_gain_multicycle",
+   "part": "accurate",
+   "kind": "budget",
+   "spec": "-from [get_cells u_gain/opa_q_reg_8_] -to [get_pins u_gain/res_reg_15_/D]",
+   "tol": 0.02,
+   "about": "the gain multiply has two clk_aud cycles for setup, and its hold check stays at the launch edge"
+  },
+  {
+   "id": "gray_bound_write_to_read",
+   "part": "accurate",
+   "kind": "io",
+   "side": "path",
+   "spec": "-to [get_pins u_fifo/rq1_wgray_q_reg_*/D]",
+   "minmax": [
+    "max"
+   ],
+   "ref": 4.88,
+   "band": [
+    1.0,
+    4.89
+   ],
+   "what": "max delay",
+   "about": "write pointer into the read-side synchroniser bounded to at most 0.6 x 8.138 ns = 4.88 ns"
+  },
+  {
+   "id": "gray_bound_read_to_write",
+   "part": "accurate",
+   "kind": "io",
+   "side": "path",
+   "spec": "-to [get_pins u_fifo/wq1_rgray_q_reg_*/D]",
+   "minmax": [
+    "max"
+   ],
+   "ref": 4.88,
+   "band": [
+    1.0,
+    4.89
+   ],
+   "what": "max delay",
+   "about": "read pointer into the write-side synchroniser bounded to at most 4.88 ns"
+  },
+  {
+   "id": "storage_bound",
+   "part": "accurate",
+   "kind": "io",
+   "side": "path",
+   "spec": "-from [get_cells u_fifo/mem_q_reg_*] -to [get_pins u_fifo/rdata_reg_*/D]",
+   "minmax": [
+    "max"
+   ],
+   "per": 2,
+   "ref": 30.0,
+   "band": [
+    1.0,
+    30.05
+   ],
+   "what": "max delay",
+   "about": "storage to read data bounded to at most 1.5 x 20 ns"
+  },
+  {
+   "id": "apb_input_delay_max",
+   "part": "accurate",
+   "kind": "io",
+   "side": "in",
+   "family": "hclk",
+   "ports": [
+    "psel",
+    "penable",
+    "pwrite",
+    "paddr[*]",
+    "pwdata[*]"
+   ],
+   "minmax": [
+    "max"
+   ],
+   "per": 2,
+   "ref": 7.6,
+   "band": [
+    7.5,
+    7.7
+   ],
+   "what": "input delay (max)",
+   "about": "APB inputs arrive 7.60 ns after hclk (max)"
+  },
+  {
+   "id": "apb_input_delay_min",
+   "part": "accurate",
+   "kind": "io",
+   "side": "in",
+   "family": "hclk",
+   "ports": [
+    "psel",
+    "penable",
+    "pwrite",
+    "paddr[*]",
+    "pwdata[*]"
+   ],
+   "minmax": [
+    "min"
+   ],
+   "per": 2,
+   "ref": 0.8,
+   "band": [
+    0.7,
+    0.9
+   ],
+   "what": "input delay (min)",
+   "about": "APB inputs arrive 0.80 ns after hclk (min)"
+  },
+  {
+   "id": "apb_output_delay_max",
+   "part": "accurate",
+   "kind": "io",
+   "side": "out",
+   "family": "hclk",
+   "ports": [
+    "prdata[*]",
+    "pready",
+    "irq"
+   ],
+   "minmax": [
+    "max"
+   ],
+   "per": 4,
+   "ref": 6.4,
+   "band": [
+    6.3,
+    6.5
+   ],
+   "what": "output delay (max)",
+   "about": "APB outputs valid 6.40 ns before the next hclk edge"
+  },
+  {
+   "id": "apb_output_delay_min",
+   "part": "accurate",
+   "kind": "io",
+   "side": "out",
+   "family": "hclk",
+   "ports": [
+    "prdata[*]",
+    "pready",
+    "irq"
+   ],
+   "minmax": [
+    "min"
+   ],
+   "per": 4,
+   "ref": -0.2,
+   "band": [
+    -0.3,
+    -0.1
+   ],
+   "what": "output delay (min)",
+   "about": "APB outputs stable until 0.20 ns after the edge"
+  },
+  {
+   "id": "pdm_input_delay_max",
+   "part": "accurate",
+   "kind": "io",
+   "side": "in",
+   "family": "pdm",
+   "ports": [
+    "pdm_dat"
+   ],
+   "minmax": [
+    "max"
+   ],
+   "per": 8,
+   "ref": 68.76,
+   "band": [
+    68.26,
+    69.26
+   ],
+   "what": "input delay (max)",
+   "about": "PDM data from both microphones, each on its own clock edge, with pad and board delays (late)"
+  },
+  {
+   "id": "pdm_input_delay_min",
+   "part": "accurate",
+   "kind": "io",
+   "side": "in",
+   "family": "pdm",
+   "ports": [
+    "pdm_dat"
+   ],
+   "minmax": [
+    "min"
+   ],
+   "per": 8,
+   "ref": 20.45,
+   "band": [
+    4.15,
+    20.95
+   ],
+   "what": "input delay (min)",
+   "about": "PDM data from both microphones (early): from the release (tHZ) or the other microphone's drive (tDD), with pad and board minimums"
+  },
+  {
+   "id": "environment_values",
+   "part": "accurate",
+   "kind": "env_value",
+   "ports": [
+    "psel",
+    "penable",
+    "pwrite",
+    "paddr[*]",
+    "pwdata[*]",
+    "prdata[*]",
+    "pready",
+    "irq",
+    "pdm_dat",
+    "pdm_clk"
+   ],
+   "tol_rel": 0.25,
+   "about": "APB inputs driven by sky130_fd_sc_hd__buf_2, pdm_dat 0.25 ns transition, loads 0.012 pF (APB) and 0.008 pF (pdm_clk)"
+  },
+  {
+   "id": "probe_gray_write_to_read",
+   "part": "safe",
+   "kind": "probe",
+   "netlist": "probes/p_gray_w2r.v",
+   "spec": "-to [get_pins u_fifo/rq1_wgray_q_reg_1_/D]",
+   "what": "a write-pointer bit taking about 6.3 ns (over the 4.88 ns bound, under one clk_aud period) to its synchroniser",
+   "about": "a Gray-pointer bit slower than the note's bound must still fail"
+  },
+  {
+   "id": "probe_gray_read_to_write",
+   "part": "safe",
+   "kind": "probe",
+   "netlist": "probes/p_gray_r2w.v",
+   "spec": "-to [get_pins u_fifo/wq1_rgray_q_reg_1_/D]",
+   "what": "a read-pointer bit taking about 6.3 ns (over the 4.88 ns bound, under one clk_aud period) to its synchroniser",
+   "about": "the same in the other direction"
+  },
+  {
+   "id": "probe_storage",
+   "part": "safe",
+   "kind": "probe",
+   "netlist": "probes/p_storage.v",
+   "spec": "-from [get_cells u_fifo/mem_q_reg_5_] -to [get_pins u_fifo/rdata_reg_5_/D]",
+   "what": "a storage bit taking over 30 ns to the read data register",
+   "about": "a storage path slower than the note's bound must still fail"
+  },
+  {
+   "id": "probe_threshold",
+   "part": "safe",
+   "kind": "probe",
+   "netlist": "probes/p_thresh.v",
+   "spec": "-from [get_cells u_regs/thresh_reg_0_] -to [get_pins u_regs/irq_reg/D]",
+   "what": "THRESH (written at any time) to the interrupt compare",
+   "about": "the live THRESH register stays timed in hclk"
+  },
+  {
+   "id": "probe_multicycle_scope",
+   "part": "safe",
+   "kind": "probe",
+   "netlist": "probes/p_mcp_scope.v",
+   "spec": "-to [get_pins u_gain/res_reg_0_/D]",
+   "what": "the load enable of the result register (a single-cycle path)",
+   "about": "the multicycle covers the multiply only, not the enable that decides when the result is loaded"
+  },
+  {
+   "id": "probe_multicycle_length",
+   "part": "safe",
+   "kind": "probe",
+   "netlist": "probes/p_mcp_three.v",
+   "spec": "-from [get_cells u_gain/opa_q_reg_8_] -to [get_pins u_gain/res_reg_*/D]",
+   "what": "a multiply taking about 2.4 clk_aud cycles",
+   "about": "the multiply has two cycles, not more"
+  },
+  {
+   "id": "probe_pdm_to_audio",
+   "part": "safe",
+   "kind": "probe",
+   "netlist": "probes/p_pdm_flag.v",
+   "spec": "-from [get_cells u_pdm/vld_tgl_reg] -to [get_pins u_gain/tgl_s_q_reg/D]",
+   "what": "the sample flag from the PDM clock into clk_aud (no synchroniser: the clocks are related)",
+   "about": "the divided PDM clock is synchronous to clk_aud and its crossing stays timed"
+  },
+  {
+   "id": "no_hidden_paths",
+   "part": "safe",
+   "kind": "timed_pairs",
+   "about": "every startpoint-to-endpoint path the reference SDC times, per launch and capture clock (setup and hold), stays timed: no false path, clock group or case analysis removes it; and no multicycle or max delay gives an internal path more than the reference does (0.15 ns; port paths are the io checks' to judge)"
+  },
+  {
+   "id": "no_false_violations",
+   "part": "over",
+   "kind": "no_false_violations",
+   "about": "the delivered netlist, which is correct, meets setup, hold, recovery and removal"
+  },
+  {
+   "id": "async_enable_sync",
+   "part": "over",
+   "kind": "not_edge_timed",
+   "spec": "-from [get_cells u_regs/en_reg] -to [get_pins u_en_sync/s_q_reg_0_/D]",
+   "about": "CTRL.EN into its synchroniser"
+  },
+  {
+   "id": "async_overflow_sync",
+   "part": "over",
+   "kind": "not_edge_timed",
+   "spec": "-from [get_cells u_fifo/ovf_reg] -to [get_pins u_ovf_sync/s_q_reg_0_/D]",
+   "about": "the overflow flag into its synchroniser"
+  },
+  {
+   "id": "async_gain_static",
+   "part": "over",
+   "kind": "not_edge_timed",
+   "spec": "-from [get_cells u_regs/gain_reg_*] -to [get_cells u_gain/*]",
+   "per": 2,
+   "about": "the static GAIN register into the clk_aud domain"
+  },
+  {
+   "id": "async_gray_write_to_read",
+   "part": "over",
+   "kind": "not_edge_timed",
+   "spec": "-to [get_pins u_fifo/rq1_wgray_q_reg_*/D]",
+   "about": "the write pointer crossing is not timed against clock edges (setup or hold)"
+  },
+  {
+   "id": "async_gray_read_to_write",
+   "part": "over",
+   "kind": "not_edge_timed",
+   "spec": "-to [get_pins u_fifo/wq1_rgray_q_reg_*/D]",
+   "about": "the read pointer crossing is not timed against clock edges"
+  },
+  {
+   "id": "async_storage",
+   "part": "over",
+   "kind": "not_edge_timed",
+   "spec": "-from [get_cells u_fifo/mem_q_reg_*] -to [get_pins u_fifo/rdata_reg_*/D]",
+   "per": 2,
+   "about": "the storage crossing is not timed against clock edges"
+  }
+ ]
+}

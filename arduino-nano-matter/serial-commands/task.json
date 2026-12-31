@@ -1,0 +1,8 @@
+{
+  "title": "Answer commands typed on the Arduino Nano Matter's serial port",
+  "criteria": [],
+  "artifacts": [
+    "/app/shell/"
+  ],
+  "primary_artifact": "/app/shell/"
+}

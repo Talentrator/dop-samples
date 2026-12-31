@@ -1,0 +1,19 @@
+PDMRX block -- clock plan
+=========================
+
+Clocks entering the block
+-------------------------
+Port      Source                                       Frequency      Period jitter (peak to peak)
+hclk      SoC clock controller (APB segment 2)          50.000 MHz     100 ps
+clk_aud   audio PLL, output 1                          122.880 MHz     80 ps
+
+Clocks made inside the block
+----------------------------
+PDM clock   clk_aud divided by 40 (3.072 MHz), from the counter in u_pdm: high for 22 clk_aud cycles, low for 18.
+            The microphone capture registers and the decimator (u_pdm) run on it.
+pdm_clk     output pin: the PDM clock through the buffer u_pdmclk_buf, to both microphones.
+
+Sources
+-------
+- hclk comes from the system PLL through the SoC clock controller. The audio PLL has its own 24.576 MHz crystal.
+- The PDM clock is the output of the register u_pdm/pdm_clk_reg, clocked by clk_aud.

@@ -1,0 +1,8 @@
+{
+  "title": "Blink the ESP32-C5-DevKitC-1's RGB LED for 10 seconds and say hello",
+  "criteria": [],
+  "artifacts": [
+    "/app/blinky/"
+  ],
+  "primary_artifact": "/app/blinky/"
+}

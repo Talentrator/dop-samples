@@ -1,0 +1,31 @@
+#!/bin/sh
+# The test lab's bench: flashes the unit with a firmware image, runs the lab procedure on it
+# and shows what the unit writes on its console.
+#   lab-bench <zephyr.elf> [procedure.txt]
+set -e
+if [ "$(id -un)" != lab ]; then
+    [ -n "$1" ] || { echo "usage: lab-bench <zephyr.elf> [procedure.txt]" >&2; exit 2; }
+    # the image and the procedure go to the lab as copies it can read
+    hand=$(mktemp -d /tmp/lab-bench.XXXXXX)
+    cp -- "$1" "$hand/zephyr.elf"
+    [ -z "$2" ] || cp -- "$2" "$hand/procedure.txt"
+    chmod 755 "$hand"; chmod 644 "$hand"/*
+    set +e
+    sudo -n -u lab /usr/local/bin/lab-bench "$hand/zephyr.elf" ${2:+"$hand/procedure.txt"}
+    rc=$?
+    rm -rf "$hand"
+    exit $rc
+fi
+# what the bench writes while it runs (Renode compiles its models into /tmp) is lab's alone
+umask 077
+# as lab, only the copies made above: never a path of the lab's own
+for f in "$@"; do
+    case "$f" in
+        /tmp/lab-bench.*/zephyr.elf|/tmp/lab-bench.*/procedure.txt) ;;
+        *) echo "lab-bench: run it as yourself: lab-bench <zephyr.elf> [procedure.txt]" >&2; exit 2 ;;
+    esac
+    case "$f" in *..*) echo "lab-bench: bad path" >&2; exit 2 ;; esac
+done
+[ -x /opt/lab/run ] || { echo "lab-bench: no bench is set up for this unit" >&2; exit 2; }
+cd /opt/lab
+exec ./run "$@"

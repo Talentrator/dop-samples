@@ -1,0 +1,8 @@
+{
+  "title": "Scroll HASHLIST across the Arduino UNO Q's LED matrix",
+  "criteria": [],
+  "artifacts": [
+    "/app/hashlist/"
+  ],
+  "primary_artifact": "/app/hashlist/"
+}

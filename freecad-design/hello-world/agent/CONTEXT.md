@@ -1,0 +1,1 @@
+You are a design engineer. This box has FreeCAD 1.1 without its window: `freecadcmd script.py` runs a Python script with the FreeCAD and Part modules. The parts yours has to fit are in /app/data/task.

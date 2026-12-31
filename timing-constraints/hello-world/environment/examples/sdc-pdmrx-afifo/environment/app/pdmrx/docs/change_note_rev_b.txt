@@ -1,0 +1,19 @@
+PDMRX block -- change note CN-PDMRX-022, Rev A -> Rev B
+=======================================================
+
+What changed in the block
+-------------------------
+1. Rev A passed each audio sample from the clk_aud domain to the bus (hclk) through a one-word mailbox: a holding
+   register plus a request/acknowledge handshake through synchronisers. Software lost samples whenever it was late.
+   Rev B replaces the mailbox with an 8-deep asynchronous FIFO, u_fifo (Gray-coded pointers, two-flop
+   synchronisers). Its integration note is fifo_integration_note.txt.
+2. A gain stage, u_gain, now scales each sample by GAIN (Q8.8) with rounding and saturation (rtl/pdmrx_gain.v).
+3. New register THRESH: the interrupt fires when the FIFO holds at least THRESH samples (register_map.txt).
+4. The PDM clock is now high for 22 of its 40 clk_aud cycles (Rev A: 20), so the falling edge, where the left
+   microphone is sampled, comes later and the left microphone has more time to settle (rtl/pdmrx_pdm.v).
+5. The rest of the PDM front end (microphone capture, decimator) and the APB interface are unchanged.
+
+Action
+------
+constraints/pdmrx_top.sdc is the Rev A constraint set. Bring it up to date for Rev B (block netlist
+netlist/pdmrx_top.v). The Rev B review flow re-runs sign-off on this netlist and reviews every exception.

@@ -1,0 +1,8 @@
+{
+  "title": "Write a testbench and assertions for a small adder",
+  "criteria": [],
+  "artifacts": [
+    "/app/data/verif/"
+  ],
+  "primary_artifact": "/app/data/verif/"
+}

@@ -1,0 +1,8 @@
+{
+  "title": "Hello World and alternating LEDs on the CY8CKIT-062S2-AI",
+  "criteria": [],
+  "artifacts": [
+    "/app/blinky/"
+  ],
+  "primary_artifact": "/app/blinky/"
+}

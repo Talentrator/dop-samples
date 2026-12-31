@@ -1,0 +1,8 @@
+{
+  "title": "Start, stop and guard a small conveyor in Structured Text",
+  "criteria": [],
+  "artifacts": [
+    "/app/plc/"
+  ],
+  "primary_artifact": "/app/plc/"
+}

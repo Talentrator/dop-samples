@@ -1,0 +1,8 @@
+{
+  "title": "Blink the NUCLEO-WB09KE's LED for 10 seconds and say hello",
+  "criteria": [],
+  "artifacts": [
+    "/app/blinky/"
+  ],
+  "primary_artifact": "/app/blinky/"
+}

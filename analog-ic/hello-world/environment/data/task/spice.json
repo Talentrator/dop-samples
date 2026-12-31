@@ -1,0 +1,105 @@
+{
+  "ports": [
+    "vdd",
+    "vss",
+    "in",
+    "out"
+  ],
+  "roles": {
+    "inputs": [
+      "in"
+    ],
+    "outputs": [
+      "out"
+    ],
+    "bias": [],
+    "feedback": []
+  },
+  "limits": {
+    "device_count": 8,
+    "mos_gate_um2": 6,
+    "mos_width_um": 32,
+    "mim_plate_um2": 0,
+    "res_count": 0,
+    "res_length_um": 0
+  },
+  "tiers_ns": [
+    0.9,
+    0.6,
+    0.4
+  ],
+  "fixtures": {
+    "drive": {
+      "stop_ns": 10,
+      "step_ns": 0.01,
+      "power_pins": [
+        "vdd",
+        "in"
+      ],
+      "baseline": {
+        "in": "src"
+      },
+      "checks": [
+        {
+          "id": "rises",
+          "op": "hold_logic",
+          "event": {
+            "pin": "in",
+            "edge": "rise",
+            "index": 1
+          },
+          "ns": [
+            0,
+            3
+          ],
+          "high": [
+            "out"
+          ],
+          "low": [],
+          "hold_ns": 1,
+          "max": 2,
+          "goal": true
+        },
+        {
+          "id": "falls",
+          "op": "hold_logic",
+          "event": {
+            "pin": "in",
+            "edge": "fall",
+            "index": 1
+          },
+          "ns": [
+            0,
+            3
+          ],
+          "high": [],
+          "low": [
+            "out"
+          ],
+          "hold_ns": 1,
+          "max": 2,
+          "goal": true
+        },
+        {
+          "id": "energy",
+          "op": "integral",
+          "signal": "supply",
+          "ns": [
+            0,
+            10
+          ],
+          "max": 0.0016
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "tt_27",
+      "fixture": "drive",
+      "corner": "tt",
+      "vdd": 1.8,
+      "temp_c": 27
+    }
+  ]
+}

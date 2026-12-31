@@ -1,0 +1,8 @@
+{
+  "title": "Count primes on the MAX78002's RISC-V core while the Arm core answers",
+  "criteria": [],
+  "artifacts": [
+    "/app/primes/"
+  ],
+  "primary_artifact": "/app/primes/"
+}

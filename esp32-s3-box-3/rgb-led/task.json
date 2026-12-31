@@ -1,0 +1,8 @@
+{
+  "title": "Dim the ESP32-S3-BOX-3's RGB LED and measure the pins",
+  "criteria": [],
+  "artifacts": [
+    "/app/dimmer/"
+  ],
+  "primary_artifact": "/app/dimmer/"
+}

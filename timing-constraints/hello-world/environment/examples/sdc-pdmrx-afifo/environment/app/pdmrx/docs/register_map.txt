@@ -1,0 +1,8 @@
+PDMRX block -- register map (APB, hclk domain, u_regs)
+======================================================
+Offset  Name     Bits                         Access  Written when
+0x00    CTRL     [0] EN, [1] IRQ_EN           rw      at any time
+0x04    GAIN     [15:0] gain, Q8.8            rw      only while CTRL.EN = 0
+0x08    THRESH   [3:0] FIFO level for irq     rw      at any time
+0x0C    STATUS   [3:0] LEVEL, [4] EMPTY, [5] OVF   r
+0x10    DATA     [15:0] oldest sample         r       a read pops the FIFO

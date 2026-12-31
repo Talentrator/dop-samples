@@ -1,0 +1,174 @@
+{
+ "top": "pwm_top",
+ "netlist": "pwm_top.v",
+ "reference_sdc": "gold.sdc",
+ "families": {
+  "clk": 10.0
+ },
+ "ports": {
+  "timed_inputs": [
+   "load",
+   "duty[*]"
+  ],
+  "timed_outputs": [
+   "pwm"
+  ],
+  "untimed_inputs": [
+   "rst_n"
+  ],
+  "untimed_outputs": [],
+  "clock_outputs": []
+ },
+ "checks": [
+  {
+   "id": "loads_clean",
+   "part": "complete",
+   "kind": "loads_clean",
+   "about": "every command is accepted"
+  },
+  {
+   "id": "all_registers_clocked",
+   "part": "complete",
+   "kind": "clocked",
+   "about": "no register without a clock"
+  },
+  {
+   "id": "no_unconstrained_endpoints",
+   "part": "complete",
+   "kind": "endpoints",
+   "about": "no unconstrained endpoint"
+  },
+  {
+   "id": "io_delays_present",
+   "part": "complete",
+   "kind": "io_complete",
+   "about": "load, duty and pwm have their delays"
+  },
+  {
+   "id": "reset_cut",
+   "part": "complete",
+   "kind": "untimed",
+   "about": "rst_n is not timed"
+  },
+  {
+   "id": "environment_present",
+   "part": "complete",
+   "kind": "env_present",
+   "about": "a driver or transition on every input, a load on pwm"
+  },
+  {
+   "id": "budget_clk",
+   "part": "accurate",
+   "kind": "budget",
+   "spec": "-from [get_cells cnt_q_reg_0_] -to [get_pins cnt_q_reg_7_/D]",
+   "tol": 0.02,
+   "about": "the period and the uncertainty"
+  },
+  {
+   "id": "input_delay_max",
+   "part": "accurate",
+   "kind": "io",
+   "side": "in",
+   "family": "clk",
+   "ports": [
+    "load",
+    "duty[*]"
+   ],
+   "minmax": [
+    "max"
+   ],
+   "ref": 4.1,
+   "band": [
+    4.05,
+    4.15
+   ],
+   "what": "input delay (max)",
+   "about": "3.5 + 0.6 ns"
+  },
+  {
+   "id": "input_delay_min",
+   "part": "accurate",
+   "kind": "io",
+   "side": "in",
+   "family": "clk",
+   "ports": [
+    "load",
+    "duty[*]"
+   ],
+   "minmax": [
+    "min"
+   ],
+   "ref": 1.2,
+   "band": [
+    1.15,
+    1.25
+   ],
+   "what": "input delay (min)",
+   "about": "1.0 + 0.2 ns"
+  },
+  {
+   "id": "output_delay_max",
+   "part": "accurate",
+   "kind": "io",
+   "side": "out",
+   "family": "clk",
+   "ports": [
+    "pwm"
+   ],
+   "minmax": [
+    "max"
+   ],
+   "ref": 2.4,
+   "band": [
+    2.35,
+    2.45
+   ],
+   "what": "output delay (max)",
+   "about": "1.8 + 0.6 ns"
+  },
+  {
+   "id": "output_delay_min",
+   "part": "accurate",
+   "kind": "io",
+   "side": "out",
+   "family": "clk",
+   "ports": [
+    "pwm"
+   ],
+   "minmax": [
+    "min"
+   ],
+   "ref": -0.2,
+   "band": [
+    -0.25,
+    -0.15
+   ],
+   "what": "output delay (min)",
+   "about": "0.2 - 0.4 ns"
+  },
+  {
+   "id": "environment_values",
+   "part": "accurate",
+   "kind": "env_value",
+   "ports": [
+    "load",
+    "duty[*]",
+    "pwm"
+   ],
+   "tol_rel": 0.25,
+   "about": "the driver and the load from the guide"
+  },
+  {
+   "id": "no_hidden_paths",
+   "part": "safe",
+   "kind": "timed_pairs",
+   "about": "every path the reference times stays timed"
+  },
+  {
+   "id": "no_false_violations",
+   "part": "over",
+   "kind": "no_false_violations",
+   "about": "the delivered netlist meets every check"
+  }
+ ]
+}

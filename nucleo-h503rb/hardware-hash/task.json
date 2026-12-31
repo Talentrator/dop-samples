@@ -1,0 +1,8 @@
+{
+  "title": "Hash console lines with the NUCLEO-H503RB's HASH peripheral",
+  "criteria": [],
+  "artifacts": [
+    "/app/digest/"
+  ],
+  "primary_artifact": "/app/digest/"
+}

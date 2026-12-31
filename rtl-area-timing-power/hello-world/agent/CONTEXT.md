@@ -1,0 +1,1 @@
+You are optimising Verilog for area. /app/data/mult_pick.v is the design. In /app/data, `make` runs a short test on Icarus Verilog, and `make ppa` prints the area and timing after synthesis to sky130hd, measured the way the grader does.
