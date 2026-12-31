@@ -1,0 +1,1 @@
+naive_a: passes the right and bottom edges where its fill() takes a width and a height, so the rectangles are too big.

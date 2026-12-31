@@ -1,0 +1,29 @@
+project_name: climate
+package: platform
+quality: production
+label: Temperature and humidity
+description: Prints five readings of the kit's Si7021 on VCOM.
+category: Example|Platform
+source:
+  - path: app.c
+include:
+  - path: .
+    file_list:
+      - path: app.h
+component:
+  - id: sl_main
+  - id: device_init
+  - id: clock_manager
+  - id: sleeptimer
+  - id: board_control
+  - id: i2cspm
+    instance: [sensor]
+  - id: si70xx_driver
+  - id: iostream_retarget_stdio
+  - id: iostream_usart
+    instance: [vcom]
+configuration:
+  - name: SL_BOARD_ENABLE_VCOM
+    value: 1
+  - name: SL_IOSTREAM_USART_VCOM_CONVERT_BY_DEFAULT_LF_TO_CRLF
+    value: 1

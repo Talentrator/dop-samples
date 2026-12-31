@@ -1,0 +1,1 @@
+naive_a: hashes the newline too, so no digest matches.

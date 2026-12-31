@@ -1,0 +1,1 @@
+naive_b: does the cycling in loop() against millis(), and never stops after 10 s: done is printed again every 500 ms forever.

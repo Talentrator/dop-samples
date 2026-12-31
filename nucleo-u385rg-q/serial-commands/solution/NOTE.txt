@@ -1,0 +1,1 @@
+The correct answer: an interrupt receives, so no byte is lost while a reply is sent.

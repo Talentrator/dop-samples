@@ -1,0 +1,1 @@
+naive_a: writes HIGH to light the LED. On this board it lights when its pin is low.

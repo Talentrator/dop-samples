@@ -1,0 +1,1 @@
+naive_b: prints Done after 10 s but never stops the timer, so the colors go on forever.

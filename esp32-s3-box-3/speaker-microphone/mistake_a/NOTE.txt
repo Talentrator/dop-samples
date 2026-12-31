@@ -1,0 +1,1 @@
+naive_a: treats the recording as mono. It is stereo, so every pitch comes out at half its frequency.

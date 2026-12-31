@@ -1,0 +1,27 @@
+project_name: blinky
+package: platform
+quality: production
+label: RGB colour cycle with a greeting
+description: Prints Hello World on the kit's VCOM at reset, cycles the RGB LED red, green, blue for 10 s, then prints Done.
+category: Example|Platform
+source:
+  - path: app.c
+include:
+  - path: .
+    file_list:
+      - path: app.h
+component:
+  - id: sl_main
+  - id: device_init
+  - id: clock_manager
+  - id: sleeptimer
+  - id: simple_led
+    instance: [led0, led1, led2]
+  - id: iostream_retarget_stdio
+  - id: iostream_usart
+    instance: [vcom]
+configuration:
+  - name: SL_BOARD_ENABLE_VCOM
+    value: 1
+  - name: SL_IOSTREAM_USART_VCOM_CONVERT_BY_DEFAULT_LF_TO_CRLF
+    value: 1

@@ -1,0 +1,1 @@
+naive_a: drives the pins high to light the LEDs. On this board they light when the pin is low.

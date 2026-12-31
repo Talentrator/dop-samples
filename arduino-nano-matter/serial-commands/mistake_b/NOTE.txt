@@ -1,0 +1,1 @@
+naive_b: does not check the numbers after "sum", so a bad command gets a sum instead of "error".

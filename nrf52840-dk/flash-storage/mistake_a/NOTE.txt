@@ -1,0 +1,1 @@
+naive_a: keeps both values in RAM only, so every reset starts again.

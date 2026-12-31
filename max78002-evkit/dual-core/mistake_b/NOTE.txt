@@ -1,0 +1,1 @@
+naive_b: never calls MXC_SYS_RISCVRun(). The RISC-V code is in the image, but that core does not start by itself.

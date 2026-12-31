@@ -1,0 +1,1 @@
+naive_b: scales the percentage to 8 bits, but the PWM has 10, so the LED never gets past a quarter.

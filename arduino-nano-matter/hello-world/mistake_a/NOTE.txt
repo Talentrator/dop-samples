@@ -1,0 +1,1 @@
+naive_a: reads "for 10 seconds" as ten red-green-blue cycles: 30 colours over 15 s before done.

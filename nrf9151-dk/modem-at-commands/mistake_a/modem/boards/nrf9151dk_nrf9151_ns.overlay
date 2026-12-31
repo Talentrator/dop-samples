@@ -1,0 +1,3 @@
+/* No bootloader: TF-M starts at address 0 */
+#include <samples/cellular/nrf91_no_bootloader_partitions.dtsi>
+#include <samples/cellular/nrf91_sram_partitions.dtsi>

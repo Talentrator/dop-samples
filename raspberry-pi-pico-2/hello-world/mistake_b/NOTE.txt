@@ -1,0 +1,1 @@
+naive_b: reads the 10 s as ten 1 s on / 1 s off blinks: the right lines, but the blinking takes 20 s.

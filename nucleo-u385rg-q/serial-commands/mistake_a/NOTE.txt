@@ -1,0 +1,1 @@
+naive_a: polls for input, so bytes that arrive while it prints a reply are lost.

@@ -1,0 +1,1 @@
+naive_a: the half period in the wrong unit: esp_rom_delay_us(500) waits 0.5 ms, so the 10 s of blinking is over at once.

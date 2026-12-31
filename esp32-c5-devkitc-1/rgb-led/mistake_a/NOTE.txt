@@ -1,0 +1,1 @@
+naive_a: reads the recorded bits as red, green, blue. A WS2812 takes green first, so red and green are swapped.

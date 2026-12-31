@@ -1,0 +1,1 @@
+naive_a: takes MXC_Delay() to be in milliseconds. It is in microseconds, so the ten blinks are over in 10 ms.

@@ -1,0 +1,1 @@
+naive_b: takes the readings to be in hundredths. They are in thousandths, so every value is ten times too big.

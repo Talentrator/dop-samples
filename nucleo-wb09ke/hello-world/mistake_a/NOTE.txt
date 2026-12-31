@@ -1,0 +1,1 @@
+naive_a: reads "blink ten times" as 1 s on, 1 s off, so the 20 lines take 20 s instead of 10. Everything else is right.

@@ -1,0 +1,1 @@
+naive_b: says "saved" but only updates the word in RAM. The boot count is kept, the word is not.

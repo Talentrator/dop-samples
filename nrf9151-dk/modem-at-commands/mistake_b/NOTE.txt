@@ -1,0 +1,1 @@
+naive_b: never calls nrf_modem_lib_init(), so no command reaches the modem and every reply is ERROR.
