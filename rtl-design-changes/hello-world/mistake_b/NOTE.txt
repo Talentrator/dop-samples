@@ -1,0 +1,1 @@
+naive_b: loads d + 1 when enable is high too, trying to do both at once.

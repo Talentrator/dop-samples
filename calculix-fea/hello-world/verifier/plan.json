@@ -1,0 +1,95 @@
+{
+  "answer": "/app/answer.txt",
+  "units": "mm-N-MPa",
+  "limits": {
+    "total_s": 600,
+    "nodes": 300000
+  },
+  "runs": {
+    "bar": {
+      "deck": "/app/fea/bar/bar.inp"
+    }
+  },
+  "quantities": {
+    "tip": {
+      "run": "bar",
+      "kind": "displacement",
+      "component": "z",
+      "box": [
+        [
+          199.9,
+          -1,
+          -1
+        ],
+        [
+          200.1,
+          21,
+          11
+        ]
+      ],
+      "unit": "mm"
+    },
+    "load": {
+      "run": "bar",
+      "kind": "reaction",
+      "component": "z",
+      "box": [
+        [
+          -0.1,
+          -1,
+          -1
+        ],
+        [
+          0.1,
+          21,
+          11
+        ]
+      ],
+      "unit": "N"
+    },
+    "held_elsewhere": {
+      "run": "bar",
+      "kind": "held",
+      "box": [
+        [
+          0.1,
+          -1,
+          -1
+        ],
+        [
+          201,
+          21,
+          11
+        ]
+      ]
+    }
+  },
+  "checks": {
+    "ran": {
+      "ran": "bar"
+    },
+    "load_is_100_n": {
+      "quantity": "load",
+      "band": [
+        99.5,
+        100.5
+      ]
+    },
+    "only_the_wall_holds": {
+      "quantity": "held_elsewhere",
+      "max": 0
+    },
+    "deflection": {
+      "quantity": "tip",
+      "band": [
+        0.747,
+        0.779
+      ]
+    },
+    "deflection_reported": {
+      "quantity": "tip",
+      "reported": "Tip deflection (mm)",
+      "rel": 0.02
+    }
+  }
+}

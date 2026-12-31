@@ -35,6 +35,10 @@ These are for learning the format. Their answers are public, and they are far to
 | [Arduino UNO Q](arduino-uno-q) | [`led-matrix`](arduino-uno-q/led-matrix) | LED matrix |
 | [Raspberry Pi Pico 2](raspberry-pi-pico-2) | [`hello-world`](raspberry-pi-pico-2/hello-world) | Console and timing |
 | [Zephyr on Renode, a simulated board](zephyr-on-renode) | [`hello-world`](zephyr-on-renode/hello-world) | Seeing the LED itself |
+| [Simulation with CalculiX](calculix-fea) | [`hello-world`](calculix-fea/hello-world) | A deck that is run again |
+| [Simulation with OpenFOAM: flow or thermal design](openfoam-flow-thermal) | [`hello-world`](openfoam-flow-thermal/hello-world) | A case that is run again |
+| [Simulation with OpenFOAM: external flow](openfoam-external-flow) | [`hello-world`](openfoam-external-flow/hello-world) | A force, against a published value |
+| [RTL design changes (Verilog)](rtl-design-changes) | [`hello-world`](rtl-design-changes/hello-world) | A testbench on two simulators |
 
 ## What is in a sample
 
@@ -48,6 +52,8 @@ These are for learning the format. Their answers are public, and they are far to
 | `verifier/report.py` | turns the checks into a score |
 
 `environment/` and `grader.Dockerfile`, next to the samples, are there for reading. In DOP, a brief brings its own.
+
+The OpenFOAM, CalculiX and RTL samples are smaller: their briefs bring the grading program too. Their `verifier/` holds only the plan it follows (`plan.json`, or `rtl.json` and a testbench).
 
 ## How to check hardware you can't see
 
@@ -70,4 +76,4 @@ Firmware could still make up a read-back. A sample says so where that matters. W
 tools/sync.py
 ```
 
-which rewrites the copies in `references/` and `verifier/`. With Docker and access to a board's bench, `tools/grade.py <brief>/<sample> --sock <socket>` grades all three answers, as Verify does. Simulated samples need no `--sock`.
+which rewrites the copies in `references/` and `verifier/`. With Docker and access to a board's bench, `tools/grade.py <brief>/<sample> --sock <socket>` grades all three answers, as Verify does. The Renode sample needs no `--sock`. The OpenFOAM, CalculiX and RTL samples can only be graded in DOP.

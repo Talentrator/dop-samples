@@ -43,7 +43,10 @@ def main() -> int:
         for src, ref in REFS.items():
             if (sample / src).is_dir():
                 put(sample / "references" / f"{ref}.py", reference(sample / src))
-        uses_bench = "import bench" in (sample / "verifier" / "test_outputs.py").read_text()
+        tests = sample / "verifier" / "test_outputs.py"
+        if not tests.exists():      # graded by its brief's own kit, from a plan
+            continue
+        uses_bench = "import bench" in tests.read_text()
         for name in ("bench.py", "report.py") if uses_bench else ("report.py",):
             put(sample / "verifier" / name, (ROOT / "common" / name).read_text())
     print("\n".join(("stale: " if check else "wrote: ") + s for s in stale) or "up to date")

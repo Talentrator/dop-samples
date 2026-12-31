@@ -1,0 +1,102 @@
+{
+  "_note": "Between plates the developed flow loses 12 mu U L / H^2 = 104.4 Pa over 0.1 m. The planes sit a micrometre off round stations, so they cut cells and not faces.",
+  "answer": "/app/answer.txt",
+  "rho": 870,
+  "limits": {
+    "run_s": 600,
+    "cells": 200000
+  },
+  "runs": {
+    "channel": {
+      "case": "/app/cfd/channel"
+    }
+  },
+  "quantities": {
+    "drop": {
+      "run": "channel",
+      "kind": "pressure_drop",
+      "from": {
+        "point": [
+          0.150001,
+          0.005,
+          0.005
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ]
+      },
+      "to": {
+        "point": [
+          0.250001,
+          0.005,
+          0.005
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ]
+      }
+    },
+    "speed": {
+      "run": "channel",
+      "kind": "flow",
+      "at": {
+        "point": [
+          0.150001,
+          0.005,
+          0.005
+        ],
+        "normal": [
+          1,
+          0,
+          0
+        ]
+      },
+      "unit": "m/s"
+    },
+    "residual": {
+      "run": "channel",
+      "kind": "residual",
+      "field": "*"
+    },
+    "balance": {
+      "run": "channel",
+      "kind": "imbalance"
+    }
+  },
+  "checks": {
+    "ran": {
+      "ran": "channel"
+    },
+    "flow": {
+      "quantity": "speed",
+      "band": [
+        0.099,
+        0.101
+      ]
+    },
+    "mass_balance": {
+      "quantity": "balance",
+      "max": 0.001
+    },
+    "converged": {
+      "quantity": "residual",
+      "max": 0.0001
+    },
+    "pressure_drop": {
+      "quantity": "drop",
+      "band": [
+        102.3,
+        106.5
+      ]
+    },
+    "pressure_drop_reported": {
+      "quantity": "drop",
+      "reported": "Pressure drop (Pa)",
+      "rel": 0.02
+    }
+  }
+}
